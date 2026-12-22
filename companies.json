@@ -1,0 +1,10 @@
+[
+ {"id":"cj","name":"CJ","stock":"001040","aliases":["씨제이"]},
+ {"id":"jj","name":"CJ제일제당","stock":"097950","aliases":["씨제이제일제당"]},
+ {"id":"cl","name":"CJ대한통운","stock":"000120","aliases":["씨제이대한통운"]},
+ {"id":"enm","name":"CJ ENM","stock":"035760","aliases":["씨제이이엔엠","CJ이엔엠"]},
+ {"id":"cgv","name":"CJ CGV","stock":"079160","aliases":["씨제이씨지브이","CJ씨지브이"]},
+ {"id":"fw","name":"CJ프레시웨이","stock":"051500","aliases":["씨제이프레시웨이"]},
+ {"id":"oy","name":"CJ올리브영","stock":"","aliases":["씨제이올리브영"],"parent":"cj"},
+ {"id":"on","name":"CJ올리브네트웍스","stock":"","aliases":["씨제이올리브네트웍스"],"parent":"cj"}
+]

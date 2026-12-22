@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채무증권 미상환 현황</title>
+<meta name="claude:search" content="회사를 콤보박스로 고르면 회사채, 신종자본증권, CP, 단기사채의 미상환 잔액을 보여주는 조회 화면. 연도별 만기 막대, 건별 금리와 주관사, 보고서 잔액표와의 대조가 있고 연결과 별도를 바꿔 볼 수 있다. 하늘색 상단과 흰 목록. 채권 만기표, 차입금 대시보드.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf3fa);--dim:light-dark(#4b5c72,#a3b6c9);--line:light-dark(#d5dee7,#26384d);--band:light-dark(#4fb3e8,#103a58);--hot:light-dark(#ff7a1a,#ff8a35);
+--bd:light-dark(#10223a,#63c1f2);--hy:light-dark(#fff,#fff);--sb:light-dark(#1f6fa3,#8b9db0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,'Noto Sans KR',sans-serif;overflow-x:clip}
+h1,h2,b.n{font-family:Outfit,'Noto Sans KR',sans-serif;font-weight:600;line-height:1.1;margin:0}
+.w{max-width:1180px;margin:auto;padding:0 max(4vw,16px)}
+select,button,input{font:inherit;color:inherit}button,label{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);padding:22px 0 30px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pick select{flex:1 1 220px;max-width:380px;height:50px;padding:0 14px;font-size:18px;font-weight:700;border:2px solid var(--ink);border-radius:8px;background:var(--bg)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{height:46px;padding:0 16px;border:0;background:none}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 48px;margin-top:26px;align-items:end}
+h1{font-size:clamp(34px,6vw,52px)}#sub{margin:10px 0 0}#kinds{margin-top:18px;display:grid;gap:2px}
+#kinds button{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;text-align:left;border:0;border-top:1px solid light-dark(#10223a55,#ffffff40);background:none;padding:4px 0}
+#kinds button[aria-pressed=false]{opacity:.62;text-decoration:line-through}#kinds i{width:16px;height:16px;border-radius:3px}
+#kinds b{font-size:20px}
+#bars{display:flex;gap:6px;height:270px;align-items:stretch}
+.y{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px}
+.y div{display:flex;flex-direction:column;justify-content:flex-end}.y i{display:block}.y span{padding:3px 0;white-space:nowrap}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}#bars{height:210px;gap:4px}}
+</style>
+<header><div class="w">
+<div class="pick"><select id="co" aria-label="회사 선택"><option>불러오는 중</option></select>
+<div class="seg" role="group" aria-label="기준"><button id="con" aria-pressed="true">연결</button><button id="sep" aria-pressed="false">별도</button></div></div>
+<div class="top"><div><h1 id="tot">채무증권 미상환 현황</h1><p id="sub"></p><div id="kinds"></div></div>
+<div><div id="bars" role="img" aria-label="연도별 만기 금액"></div><div id="cap" style="font-size:13px;margin-top:6px">연도별 만기, 억원. 신종자본증권은 최초 조기상환일 기준</div></div></div>
+</div></header>
+<style>
+#chk{border-bottom:1px solid var(--line);padding:16px 0}#chk p{margin:0}#chk .bad{color:light-dark(#b34700,#ff9d55);font-weight:700}
+#chk .s{color:var(--dim);font-size:14px;margin-top:4px}#chk a{color:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:28px 0 8px}.bar h2{font-size:26px;margin-right:auto}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px}.bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
+.bar input[type=search],.bar select{height:44px;padding:0 12px;border:1px solid var(--dim);border-radius:8px;background:var(--bg);font-size:16px}
+.bar button{height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:8px;background:none}
+ul{list-style:none;margin:0 0 40px;padding:0}
+li{display:grid;grid-template-columns:120px minmax(0,1fr) 120px 80px;gap:2px 20px;padding:14px 0;border-top:1px solid var(--line)}
+li .r{text-align:right}li b.n{font-size:20px}li p{margin:2px 0 0;font-size:14px;color:var(--dim)}li .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;border:1px solid var(--dim)}
+.past{color:light-dark(#b34700,#ff9d55)}
+@media(max-width:760px){li{grid-template-columns:minmax(0,1fr) auto}li>:nth-child(1){order:2}li>:nth-child(2){order:4;grid-column:1/-1}li>:nth-child(3){order:1;text-align:left}li>:nth-child(4){order:3}li>:nth-child(1){text-align:right}li>:nth-child(4){grid-column:1/-1;text-align:left;font-size:15px}.bar h2{flex-basis:100%}.bar input[type=search]{flex:1 1 150px}}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--dim)}
+</style>
+<main class="w"><section id="chk"></section>
+<div class="bar"><h2 id="cnt">건별 내역</h2>
+<input type="search" id="q" placeholder="발행사, 주관사 검색" aria-label="검색">
+<select id="so" aria-label="정렬"><option value="e">만기 빠른 순</option><option value="a">금액 큰 순</option><option value="r">금리 높은 순</option></select>
+<label><input type="checkbox" id="hide">만기 지난 건 빼기</label><button id="cp">엑셀용 복사</button></div>
+<ul id="list"></ul></main>
+<footer><div class="w" id="ft"></div></footer>
+<script>{
+let T=['회사채','신종자본증권','CP','단기사채'];const $=i=>document.getElementById(i),C={기타:'--dim',회사채:'--bd',신종자본증권:'--hy',CP:'--hot',단기사채:'--sb'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const eok=v=>Math.round(v/100).toLocaleString();
+const won=v=>{const e=Math.round(v/100),j=Math.floor(e/1e4),r=e%1e4;return !e?'0원':(j?j+'조 ':'')+(r?r.toLocaleString()+'억':'')+'원'};
+const n=new Date(),now=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+let D,S={co:'cj',sep:false,off:[],hide:false,so:'e'},cur=[];
+try{Object.assign(S,JSON.parse(localStorage.debt||'{}'))}catch{}
+const swatch=t=>`background:var(${C[t]})`;
+function draw(){
+ const c=D.companies.find(x=>x.id==S.co)||D.companies[0],me=c.name;
+ $('co').value=c.id;$('con').ariaPressed=!S.sep;$('sep').ariaPressed=S.sep;$('hide').checked=S.hide;$('so').value=S.so;
+ const base=(c.rows||D.rows.filter(r=>c.issuers.includes(r.iss))).filter(r=>!S.sep||r.iss==me),adj={};
+ T=T.slice(0,4).concat(base.some(r=>r.t=='기타')?['기타']:[]);
+ T.forEach(t=>{const s=base.filter(r=>r.t==t).reduce((x,r)=>x+r.a,0);adj[t]=[s,S.sep||c.bal[t]==null?s:c.bal[t]]});
+ const past=base.filter(r=>r.e&&r.e<=now),pastSum=past.reduce((x,r)=>x+r.a,0);
+ const on=T.filter(t=>!S.off.includes(t)),val=t=>S.hide?adj[t][1]-past.filter(r=>r.t==t).reduce((x,r)=>x+r.a,0):adj[t][1];
+ $('tot').textContent=won(on.reduce((x,t)=>x+val(t),0));
+ $('sub').textContent=`${me} ${S.sep?'별도':'연결'}, ${c.asof} 기준 미상환 잔액`+(S.hide?' (만기 지난 건 제외)':pastSum?`. 이 중 ${won(pastSum)}은 오늘까지 만기가 지났어요`:'');
+ $('kinds').innerHTML=T.map(t=>`<button data-t="${t}" aria-pressed="${on.includes(t)}"><i style="${swatch(t)}"></i><span>${t}</span><b class="n">${eok(val(t))}억</b></button>`).join('');
+ let rows=base.filter(r=>on.includes(r.t)&&!(S.hide&&r.e&&r.e<=now));
+ const yr=r=>+(r.t=='신종자본증권'&&r.call||r.e||'0').slice(0,4),Y={};
+ rows.forEach(r=>{const y=yr(r);if(y)((Y[y]??={})[r.t]=(Y[y][r.t]||0)+r.a)});
+ const y0=+c.asof.slice(0,4),ys=[];for(let y=y0;y<y0+8;y++)ys.push([y,Y[y]||{}]);
+ const late={};Object.keys(Y).filter(y=>y>=y0+8).forEach(y=>T.forEach(t=>{if(Y[y][t])late[t]=(late[t]||0)+Y[y][t]}));ys.push([`${y0+8}~`,late]);
+ const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),mx=Math.max(1,...ys.map(y=>sum(y[1])));
+ $('bars').innerHTML=rows.length?ys.map(([y,o])=>`<div class="y"><span>${sum(o)?eok(sum(o)):''}</span><div style="flex:0 0 ${sum(o)/mx*76}%">${T.filter(t=>o[t]).map(t=>`<i style="flex:${o[t]} 0 0;${swatch(t)}"></i>`).join('')}</div><span style="border-top:2px solid var(--ink)">${String(y).replace(/^20/,"'")}</span></div>`).join(''):'<p style="margin:auto 0">표시할 만기가 없어요.</p>';
+ const none=S.sep?[]:T.filter(t=>c.bal[t]==null&&adj[t][0]);
+ const bad=S.sep?[]:T.filter(t=>adj[t][0]!=adj[t][1]);
+ $('chk').innerHTML=(S.sep?'<p>별도는 이 회사가 직접 발행한 것만 더한 값이에요.</p>':bad.length?bad.map(t=>`<p class="bad">확인 필요: ${t} 건별 합계 ${won(adj[t][0])}, 보고서 잔액표 ${won(adj[t][1])} (${adj[t][0]>adj[t][1]?'+':'-'}${won(Math.abs(adj[t][0]-adj[t][1]))})</p>`).join('')+'<p class="s">위 총액은 잔액표를 따르고, 아래 목록과 만기 막대는 건별 금액 그대로예요.</p>':none.length?'':'<p>건별 합계가 보고서 잔액표와 일치해요.</p>')
+ +(none.length?`<p class="bad">대조 못 함: ${none.join(', ')} 잔액표를 받지 못해 건별 합계만 보여줘요.</p>`:'')
+ +`<p class="s">${esc(c.report)}, ${esc(c.filed)} 제출. 출처: <a href="${/^https:/.test(c.url)?esc(c.url):'#'}">${esc(c.src)}</a>${c.note?'. '+esc(c.note):''}</p>`;
+ const k=$('q').value.trim().toLowerCase();if(k)rows=rows.filter(r=>[r.iss,r.lead,r.ser,r.g,r.note].join(' ').toLowerCase().includes(k));
+ rows.sort((a,b)=>S.so=='e'?(a.e<b.e?-1:a.e>b.e?1:b.a-a.a):b[S.so]-a[S.so]);cur=rows;
+ $('cnt').textContent=`건별 내역 ${rows.length}건`;
+ $('list').innerHTML=rows.map(r=>`<li><div class="${r.e&&r.e<=now?'past':''}">${esc(r.e||'만기 미상')}${r.e&&r.e<=now?'<br>만기 지남':''}</div>
+<div><i class="k" style="${swatch(r.t)}"></i><b>${esc(r.iss)}</b> ${esc(r.ser)} ${r.t} ${esc(r.m)}${r.g?', '+esc(r.g):''}<p>${r.lead?'주관 '+esc(r.lead):'주관사 기재 없음'}. ${r.d?'발행 '+esc(r.d):'발행일 확인 안 됨'}${r.n>1?`, ${r.n}매`:''}</p>${r.call?`<p>최초 조기상환 ${esc(r.call)}${r.step?'. '+esc(r.step):''}${r.guar?'. '+esc(r.guar):''}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}</div>
+<div class="r"><b class="n">${(r.a/100).toLocaleString(undefined,{maximumFractionDigits:1})}억</b></div><div class="r">${r.r==null?'금리 미상':r.r+'%'}</div></li>`).join('')||`<li style="display:block">${base.length?'조건에 맞는 내역이 없어요.':esc(me)+'은(는) 미상환 채무증권이 없어요.'}</li>`;
+ $('ft').textContent=`데이터 갱신 ${D.updated.slice(0,16).replace('T',' ')} (${D.mode}). 정기보고서 기준이라 분기말 이후 발행과 상환은 반영되지 않아요. 은행 차입금은 포함하지 않아요.`;
+ try{localStorage.debt=JSON.stringify(S)}catch{}
+}
+const obj=r=>({발행사:r.iss,종류:r.t,회차:r.ser,방법:r.m,발행일:r.d,만기일:r.e,'금액(백만원)':r.a,'금리(%)':r.r??'',등급:r.g,주관사:r.lead,최초조기상환일:r.call,비고:r.note});
+$('co').onchange=e=>{S.co=e.target.value;$('q').value='';draw()};$('con').onclick=()=>{S.sep=false;draw()};$('sep').onclick=()=>{S.sep=true;draw()};
+$('hide').onchange=e=>{S.hide=e.target.checked;draw()};$('so').onchange=e=>{S.so=e.target.value;draw()};$('q').oninput=draw;
+$('kinds').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;S.off=S.off.includes(t)?S.off.filter(x=>x!=t):[...S.off,t];if(S.off.length==T.length)S.off=[];draw()};
+$('cp').onclick=async()=>{const o=cur.map(obj),h=Object.keys(obj({})),x=[h,...o.map(r=>h.map(k=>String(r[k]??'').replace(/[\t\n]/g,' ')))].map(r=>r.join('\t')).join('\n');let m='복사했어요';try{await navigator.clipboard.writeText(x)}catch{m='복사가 막혔어요'}$('cp').textContent=m;setTimeout(()=>$('cp').textContent='엑셀용 복사',1800)};
+addEventListener('claude:export',e=>e.detail.setRows('#list',cur.map(obj)));
+fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;$('co').innerHTML=d.companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');draw()}).catch(()=>{$('sub').textContent='데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'});
+}</script></body></html>
